@@ -21,6 +21,11 @@ The ``tox-current-env`` plugin adds these options:
     This is useful for preparing the current environment for ``tox --current-env``.
     Use ``-`` for ``FILE`` to print to standard output.
 
+    If ``deps`` refers to a requirements file (``-r requirements.txt``) or a
+    constraints file (``-c constraints.txt``), the output contains the file
+    reference. The plugin does not expand the file contents or follow nested
+    references. Tools reading the output must handle these references.
+
 ``tox --print-extras-to=FILE``
     Instead of running any ``commands``, simply prints the names of the
     `declared extras <https://tox.readthedocs.io/en/latest/config.html#conf-extras>`_

@@ -1,6 +1,7 @@
 import os
 import re
 import shutil
+import sysconfig
 import textwrap
 
 import pytest
@@ -555,6 +556,20 @@ def test_self_is_installed_with_regular_tox(projdir, usedevelop):
     assert "test-0.0.0" in result.stdout
     if usedevelop:
         assert "test-0.0.0-0.editable" in result.stdout
+
+
+@pytest.mark.parametrize(
+    "paths", [[], ["/custom/bin"], ["/custom/bin", sysconfig.get_path("scripts")]]
+)
+def test_current_env_path(projdir, paths):
+    with modify_config(projdir / "tox.ini") as config:
+        command = """python -c 'import os; print(os.environ["PATH"])'"""
+        config["testenv"]["commands"] = f"{command}\n{command}"
+    env = {"PATH": os.pathsep.join(paths)}
+    result = tox("-e", NATIVE_TOXENV, "--current-env", env=env)
+    bindir = projdir / DOT_TOX / NATIVE_TOXENV / "bin"
+    expected = os.pathsep.join([str(bindir), *paths])
+    assert result.stdout.splitlines()[:2] == [expected, expected]
 
 
 @pytest.mark.parametrize("passenv", [None, "different list", "__var", "*"])

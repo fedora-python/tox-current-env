@@ -148,9 +148,11 @@ class CurrentEnvLocalSubProcessExecutor(Execute):
         out,
         err,
     ):
-        request.env["PATH"] = ":".join(
-            (str(options._env.env_dir / "bin"), request.env.get("PATH", ""))
-        )
+        # tox can reuse the same environment for subsequent commands.
+        request.env = request.env.copy()
+        bindir = str(options._env.env_dir / "bin")
+        path = request.env.get("PATH")
+        request.env["PATH"] = os.pathsep.join((bindir, path)) if path else bindir
         return LocalSubProcessExecuteInstance(request, options, out, err)
 
 
@@ -222,7 +224,9 @@ class CurrentEnv(PythonRun):
         return Installer()
 
     def prepend_env_var_path(self):
-        return [self.env_bin_dir()]
+        # The executor already prepends our Python symlinks. Leave the
+        # caller's search order for all other commands intact.
+        return []
 
     @property
     def runs_on_platform(self):

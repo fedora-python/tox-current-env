@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Set
 
 from tox.config.loader.memory import MemoryLoader
+from tox.config.types import Command
 from tox.execute.local_sub_process import (
     Execute,
     LocalSubProcessExecuteInstance,
@@ -164,6 +165,19 @@ class CurrentEnv(PythonRun):
     @staticmethod
     def id():
         return "current-env"
+
+    def register_config(self):
+        super().register_config()
+
+        # Our noop installer does not register this substitution like tox's
+        # pip installer does. Reporting installed packages still uses metadata.
+        if "list_dependencies_command" not in self.conf:
+            self.conf.add_config(
+                keys=["list_dependencies_command"],
+                of_type=Command,
+                default=Command(["python", "-m", "pip", "freeze", "--all"]),
+                desc="command used to list installed packages",
+            )
 
     @property
     def _default_package_tox_env_type(self):

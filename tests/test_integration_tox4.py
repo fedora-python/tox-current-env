@@ -584,6 +584,24 @@ def test_pass_env(projdir, pass_env):
     assert "\nNone\n" not in result.stdout
 
 
+def test_list_dependencies_command(projdir):
+    with modify_config(projdir / "tox.ini") as config:
+        # Check the expansion without requiring pip in the current environment.
+        config["testenv"]["commands"] = (
+            "python -c 'import sys; print(*sys.argv[1:])' {list_dependencies_command}"
+        )
+    result = tox("-e", NATIVE_TOXENV, "--current-env")
+    assert result.stdout.splitlines()[0] == "python -m pip freeze --all"
+
+
+def test_custom_list_dependencies_command(projdir):
+    with modify_config(projdir / "tox.ini") as config:
+        config["testenv"]["list_dependencies_command"] = "python -c 'print(42)'"
+        config["testenv"]["commands"] = "{list_dependencies_command}"
+    result = tox("-e", NATIVE_TOXENV, "--current-env")
+    assert result.stdout.splitlines()[0] == "42"
+
+
 def test_report_installed(projdir):
     # tox4 only reports installed when a CI is detected
     env = {"CI": "true"}

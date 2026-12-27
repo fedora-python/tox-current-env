@@ -50,7 +50,7 @@ Any deviation from this behavior is considered a bug.
 The plugin disables *tox's way* of providing a testing environment,
 but assumes that you supply one in *some other way*.
 Always run ``tox`` with this plugin in a fresh isolated environment,
-such as Python virtualenv, Linux container or chroot.
+such as a Linux container, virtual machine or chroot.
 \
 See other caveats below.
 
@@ -221,6 +221,13 @@ in your tests.
 
 As a specific example, tests should invoke ``python -m pytest`` rather than assuming
 the ``pytest`` command is present and uses the correct version of Python.
+
+Even if you start ``tox --current-env`` from an activated virtualenv,
+the ``python`` symlink can run the base Python without the virtualenv's
+``site-packages``. For example, ``python -m pytest`` can fail with
+``No module named pytest`` if pytest is installed only in that virtualenv.
+To check which installation is in use, compare the output of
+``python -c "import sys; print(sys.prefix)"`` in your shell and in ``commands``.
 
 Don't mix current-env and regular tox runs
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
